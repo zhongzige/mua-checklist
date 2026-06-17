@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>化妆师出门装备清单</title>
+<style>
+/* ===== CSS Custom Properties — OKLCH 法式浪漫配色 ===== */
+:root {
+  /* 米黄暖调底色 */
+  --bg:            oklch(97% 0.018 85);
+  --bg-card:       oklch(99% 0.006 80);
+  --text:          oklch(28% 0.02 60);
+  --text-soft:     oklch(50% 0.015 65);
+  --text-muted:    oklch(72% 0.012 70);
+
+  /* 法式玫瑰 — 强调色 */
+  --rose:          oklch(62% 0.13 15);
+  --rose-light:    oklch(82% 0.05 15);
+  --rose-pale:     oklch(92% 0.022 15);
+  --rose-deep:     oklch(45% 0.11 12);
+
+  /* 鼠尾草绿 — 完成状态 */
+  --sage:          oklch(62% 0.08 155);
+  --sage-light:    oklch(88% 0.035 155);
+
+  /* 边框/分隔 */
+  --border:        oklch(90% 0.014 80);
+  --border-subtle: oklch(94% 0.008 80);
+
+  /* 间距系统 (4pt base) */
+  --sp-1:  4px;
+  --sp-2:  8px;
+  --sp-3:  12px;
+  --sp-4:  16px;
+  --sp-5:  20px;
+  --sp-6:  24px;
+  --sp-8:  32px;
+  --sp-10: 40px;
+  --sp-12: 48px;
+  --sp-16: 64px;
+
+  /* 排版 */
+  --font-display: Georgia, "Times New Roman", "Songti SC", "Noto Serif SC", serif;
+  --font-body:    -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+
+  /* 圆角 */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+}
+
+/* ===== Reset & Base ===== */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding:
+    max(var(--sp-4), env(safe-area-inset-top))
+    max(var(--sp-4), env(safe-area-inset-right))
+    max(var(--sp-10), env(safe-area-inset-bottom))
+    max(var(--sp-4), env(safe-area-inset-left));
+  -webkit-font-smoothing: antialiased;
+}
+
+.container {
+  max-width: 460px;
+  margin: 0 auto;
+}
+
+/* ===== Header — 法式优雅 ===== */
+.header {
+  text-align: center;
+  padding: var(--sp-8) 0 var(--sp-6);
+  position: relative;
+}
+
+/* 装饰细线 */
+.header::before {
+  content: '';
+  display: block;
+  width: 40px;
+  height: 1.5px;
+  background: var(--rose-light);
+  margin: 0 auto var(--sp-5);
+  border-radius: 1px;
+}
+
+.header .title {
+  font-family: var(--font-display);
+  font-size: clamp(22px, 5vw, 28px);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: var(--text);
+  line-height: 1.3;
+}
+
+.header .subtitle {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-top: var(--sp-1);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+
+/* 装饰细线 */
+.header::after {
+  content: '';
+  display: block;
+  width: 64px;
+  height: 1px;
+  background: var(--border);
+  margin: var(--sp-5) auto 0;
+  border-radius: 1px;
+}
+
+/* ===== 进度条 — sticky 固定顶部 ===== */
+.progress-wrap {
+  position: sticky;
+  top: max(0px, env(safe-area-inset-top));
+  z-index: 50;
+  background: var(--bg);
+  /* 用渐变遮罩替代纯色，下滑时 header 内容渐隐更有层次 */
+  background: linear-gradient(180deg, var(--bg) 85%, transparent);
+  padding: var(--sp-4) var(--sp-4) var(--sp-5);
+  margin: 0 calc(-1 * var(--sp-4)) var(--sp-5);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.progress-wrap-inner {
+  background: var(--bg-card);
+  border-radius: var(--radius-md);
+  padding: var(--sp-4) var(--sp-5);
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 1px 3px oklch(0% 0 0 / 0.03);
+}
+
+.progress-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: var(--sp-3);
+}
+
+.progress-label {
+  font-size: 12px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 500;
+}
+
+.progress-number {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 400;
+  color: var(--rose);
+  line-height: 1;
+}
+
+.progress-number .sep {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin: 0 1px;
+  font-family: var(--font-body);
+}
+
+.progress-number .total {
+  font-size: 16px;
+  color: var(--text-muted);
+  font-family: var(--font-body);
+}
+
+.progress-track {
+  width: 100%;
+  height: 4px;
+  background: var(--border-subtle);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--rose-light), var(--rose));
+  transition: width 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+  will-change: width;
+}
+
+.progress-fill.done {
+  background: linear-gradient(90deg, var(--sage-light), var(--sage));
+}
+
+.progress-hint {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: var(--sp-2);
+  text-align: center;
+  letter-spacing: 0.03em;
+  transition: color 0.3s;
+}
+
+.progress-hint.ready {
+  color: var(--sage);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+
+/* ===== 分类卡片 ===== */
+.category {
+  background: var(--bg-card);
+  border-radius: var(--radius-md);
+  margin-bottom: var(--sp-3);
+  border: 1px solid var(--border-subtle);
+  overflow: hidden;
+  transition: box-shadow 0.25s ease;
+}
+
+.category:hover {
+  box-shadow: 0 2px 8px oklch(0% 0 0 / 0.04);
+}
+
+.cat-header {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-4) var(--sp-5);
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.2s, background 0.15s;
+}
+
+.cat-header:active {
+  background: oklch(97% 0.01 80);
+}
+
+.category:not(.collapsed) .cat-header {
+  border-bottom-color: var(--border-subtle);
+}
+
+.cat-icon {
+  font-size: 20px;
+  flex-shrink: 0;
+  line-height: 1;
+  width: 28px;
+  text-align: center;
+}
+
+.cat-name {
+  font-size: 15px;
+  font-weight: 600;
+  flex: 1;
+  letter-spacing: 0.02em;
+}
+
+.cat-badge {
+  font-size: 11px;
+  padding: 2px 10px;
+  border-radius: 20px;
+  background: var(--rose-pale);
+  color: var(--rose-deep);
+  font-weight: 500;
+  flex-shrink: 0;
+  transition: background 0.3s, color 0.3s;
+  letter-spacing: 0.03em;
+}
+
+.cat-badge.done {
+  background: var(--sage-light);
+  color: var(--sage);
+}
+
+.cat-arrow {
+  font-size: 10px;
+  color: var(--text-muted);
+  transition: transform 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+  flex-shrink: 0;
+}
+
+.category.collapsed .cat-arrow {
+  transform: rotate(-90deg);
+}
+
+.cat-items {
+  transition: max-height 0.35s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.25s ease;
+  max-height: 2000px;
+  opacity: 1;
+  overflow: hidden;
+}
+
+.category.collapsed .cat-items {
+  max-height: 0;
+  opacity: 0;
+}
+
+/* ===== 物品行 ===== */
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-5);
+  cursor: pointer;
+  transition: background 0.12s;
+  -webkit-user-select: none;
+  user-select: none;
+  min-height: 44px;
+}
+
+.item:not(:last-child) {
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.item:active {
+  background: var(--rose-pale);
+}
+
+/* 自定义复选框 — 法式圆形 */
+.checkbox {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid oklch(80% 0.02 70);
+  flex-shrink: 0;
+  position: relative;
+  transition:
+    border-color 0.2s,
+    background 0.2s,
+    transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  background: var(--bg-card);
+}
+
+.item.checked .checkbox {
+  border-color: var(--rose);
+  background: var(--rose);
+  transform: scale(1.08);
+}
+
+.item.checked .checkbox::after {
+  content: '';
+  position: absolute;
+  left: 6.5px;
+  top: 3px;
+  width: 6px;
+  height: 10px;
+  border: solid #fff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.item-label {
+  font-size: 14px;
+  flex: 1;
+  transition: color 0.25s, text-decoration-color 0.25s;
+  letter-spacing: 0.02em;
+}
+
+.item.checked .item-label {
+  color: var(--text-muted);
+  text-decoration: line-through;
+  text-decoration-color: var(--rose-light);
+  text-decoration-thickness: 1px;
+}
+
+/* ===== 底部按钮 ===== */
+.actions {
+  display: flex;
+  gap: var(--sp-3);
+  margin-top: var(--sp-6);
+  padding-bottom: var(--sp-6);
+}
+
+.btn {
+  flex: 1;
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  letter-spacing: 0.03em;
+  transition: all 0.2s cubic-bezier(0.25, 1, 0.5, 1);
+  font-family: var(--font-body);
+  min-height: 44px;
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.btn-outline {
+  background: transparent;
+  color: var(--rose-deep);
+  border: 1.5px solid var(--rose-light);
+}
+
+.btn-outline:hover {
+  background: var(--rose-pale);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-soft);
+  border: 1.5px solid var(--border);
+}
+
+.btn-ghost:hover {
+  background: var(--border-subtle);
+}
+
+/* ===== Toast ===== */
+.toast {
+  position: fixed;
+  top: max(16px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%) translateY(-12px);
+  background: var(--text);
+  color: var(--bg);
+  padding: var(--sp-3) var(--sp-5);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  z-index: 100;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s, transform 0.35s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ===== 完成弹窗 — 画面中央全屏提示 ===== */
+.completion-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: oklch(0% 0 0 / 0.35);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+.completion-overlay.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.completion-card {
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  padding: var(--sp-8) var(--sp-10);
+  text-align: center;
+  box-shadow: 0 8px 32px oklch(0% 0 0 / 0.12);
+  border: 1px solid var(--border);
+  transform: translateY(12px) scale(0.96);
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+  max-width: 300px;
+  width: 85vw;
+}
+
+.completion-overlay.show .completion-card {
+  transform: translateY(0) scale(1);
+}
+
+.completion-icon {
+  font-size: 48px;
+  line-height: 1;
+  margin-bottom: var(--sp-4);
+  animation: bounceIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.15s both;
+}
+
+@keyframes bounceIn {
+  0% { transform: scale(0); opacity: 0; }
+  60% { transform: scale(1.15); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.completion-title {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 400;
+  color: var(--text);
+  letter-spacing: 0.04em;
+  margin-bottom: var(--sp-1);
+}
+
+.completion-sub {
+  font-size: 13px;
+  color: var(--text-muted);
+  letter-spacing: 0.04em;
+  margin-bottom: var(--sp-5);
+}
+
+.completion-dismiss {
+  font-size: 13px;
+  color: var(--rose-deep);
+  background: var(--rose-pale);
+  border: none;
+  padding: var(--sp-2) var(--sp-6);
+  border-radius: 20px;
+  cursor: pointer;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  transition: background 0.2s;
+  font-family: var(--font-body);
+}
+
+.completion-dismiss:active {
+  background: var(--rose-light);
+}
+
+/* ===== 花瓣飘落 ===== */
+@keyframes petalFall {
+  0% {
+    transform: translateY(-10vh) rotate(0deg) scale(1);
+    opacity: 0.9;
+  }
+  20% {
+    opacity: 0.7;
+  }
+  80% {
+    opacity: 0.5;
+  }
+  100% {
+    transform: translateY(105vh) rotate(720deg) scale(0.3);
+    opacity: 0;
+  }
+}
+
+@keyframes petalSway {
+  0%, 100% { margin-left: 0; }
+  25% { margin-left: 20px; }
+  75% { margin-left: -20px; }
+}
+
+.petal {
+  position: fixed;
+  top: -40px;
+  z-index: 99;
+  pointer-events: none;
+  font-size: 18px;
+  animation:
+    petalFall var(--fall-duration, 4s) linear forwards,
+    petalSway var(--sway-duration, 3s) ease-in-out infinite;
+}
+
+/* ===== 进度条脉冲（完成时）===== */
+@keyframes progressPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+.progress-fill.pulse {
+  animation: progressPulse 1.2s ease-in-out 2;
+}
+
+/* ===== 响应式 ===== */
+@media (min-width: 500px) {
+  .container {
+    padding: 0 var(--sp-4);
+  }
+  .header {
+    padding: var(--sp-12) 0 var(--sp-8);
+  }
+}
+
+/* 触摸设备优化 */
+@media (pointer: coarse) {
+  .item {
+    padding: var(--sp-4) var(--sp-5);
+  }
+  .cat-header {
+    padding: var(--sp-4) var(--sp-5);
+  }
+}
+
+/* 支持 hover 的设备 */
+@media (hover: hover) {
+  .item:hover {
+    background: oklch(98% 0.008 80);
+  }
+  .cat-header:hover {
+    background: oklch(98% 0.008 80);
+  }
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <header class="header">
+    <h1 class="title">化妆师出门清单</h1>
+    <p class="subtitle">逐一核对·样样不落</p>
+  </header>
+
+  <!-- 进度 -->
+  <div class="progress-wrap">
+    <div class="progress-wrap-inner">
+      <div class="progress-row">
+        <span class="progress-label">已确认</span>
+        <span class="progress-number">
+          <span id="count">0</span><span class="sep">/</span><span class="total" id="total">0</span>
+        </span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="fill" style="width:0%"></div>
+      </div>
+      <p class="progress-hint" id="hint">开始核对吧 ☺</p>
+    </div>
+  </div>
+
+  <!-- 分类区域（JS 动态注入） -->
+  <div id="cats"></div>
+
+  <!-- 操作按钮 -->
+  <div class="actions">
+    <button class="btn btn-outline" id="btnToggle">✓ 全部勾选</button>
+    <button class="btn btn-ghost" id="btnReset">↺ 重新核对</button>
+  </div>
+
+</div><!-- /container -->
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- 完成弹窗 -->
+<div class="completion-overlay" id="overlay">
+  <div class="completion-card">
+    <div class="completion-icon">✨</div>
+    <div class="completion-title">已全部带齐</div>
+    <div class="completion-sub">Tout est prêt · 放心出门吧</div>
+    <button class="completion-dismiss" id="dismissOverlay">确认</button>
+  </div>
+</div>
+
+<!-- 花瓣容器 -->
+<div id="petals"></div>
+
+<script>
+(function() {
+  /* ===== 数据 ===== */
+  const categories = [
+    { icon: '💧', name: '护肤',       items: ['水', '乳液'] },
+    { icon: '🎨', name: '底妆',       items: ['控油妆前', '保湿妆前', '粉底液', '遮瑕', '散粉'] },
+    { icon: '✨', name: '面部彩妆',   items: ['腮红', '高光', '修容', '眼影'] },
+    { icon: '👁️', name: '眉眼',       items: ['眉笔', '染眉膏', '眼线笔', '双眼皮贴'] },
+    { icon: '🖌️', name: '睫毛',       items: ['睫毛定型液', '睫毛胶水', '睫毛膏', '睫毛夹', '上睫毛', '下睫毛', '睫毛盒子', '镊子', '剪刀'] },
+    { icon: '💄', name: '唇部',       items: ['口红'] },
+    { icon: '🔧', name: '化妆工具',   items: ['棉签', '化妆绵', '化妆刷包'] },
+    { icon: '💇', name: '发型',       items: ['电卷棒', '发包', '发胶', '发蜡棒', '发际线粉', '定型喷雾', '蓬发粉', '夹子'] },
+    { icon: '💎', name: '饰品',       items: ['耳饰', '西式头饰', '中式头饰'] },
+    { icon: '🧳', name: '化妆箱',     items: ['连接线', '箱子腿'] }
+  ];
+
+  /* 唯一键 */
+  const keys = [];
+  categories.forEach(c => c.items.forEach(i => keys.push(c.name + '::' + i)));
+  const total = keys.length;
+  document.getElementById('total').textContent = total;
+
+  /* ===== 状态 ===== */
+  const STORAGE = 'mua_list_v2';
+  let checked = new Set();
+
+  function today() {
+    return new Date().toISOString().slice(0, 10); // "2026-06-07"
+  }
+
+  function load() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(STORAGE) || '{}');
+      // 只认今天的记录，昨天的自动清零
+      if (raw.date === today() && Array.isArray(raw.checked)) {
+        const set = new Set(raw.checked);
+        checked.clear();
+        keys.filter(k => set.has(k)).forEach(k => checked.add(k));
+      } else {
+        checked.clear();
+      }
+    } catch (_) { checked.clear(); }
+  }
+  function save() {
+    try {
+      localStorage.setItem(STORAGE, JSON.stringify({ date: today(), checked: [...checked] }));
+    } catch (_) {}
+  }
+
+  /* ===== 渲染 ===== */
+  function render() {
+    const cats = document.getElementById('cats');
+    cats.innerHTML = '';
+
+    categories.forEach((c, ci) => {
+      const el = document.createElement('div');
+      el.className = 'category';
+
+      let catChecked = 0;
+      c.items.forEach(item => {
+        if (checked.has(c.name + '::' + item)) catChecked++;
+      });
+      const allDone = catChecked === c.items.length && c.items.length > 0;
+
+      el.innerHTML = `
+        <div class="cat-header" data-ci="${ci}">
+          <span class="cat-icon">${c.icon}</span>
+          <span class="cat-name">${c.name}</span>
+          <span class="cat-badge${allDone ? ' done' : ''}" data-badge="${ci}">${catChecked}/${c.items.length}</span>
+          <span class="cat-arrow">▾</span>
+        </div>
+        <div class="cat-items">
+          ${c.items.map((item, ii) => {
+            const key = c.name + '::' + item;
+            const ck = checked.has(key);
+            return `<div class="item${ck ? ' checked' : ''}" data-key="${key}" data-ci="${ci}" data-ii="${ii}">
+              <span class="checkbox"></span>
+              <span class="item-label">${item}</span>
+            </div>`;
+          }).join('')}
+        </div>
+      `;
+      cats.appendChild(el);
+    });
+
+    updateUI();
+    bindAll();
+  }
+
+  function updateUI() {
+    const n = checked.size;
+    const pct = total ? Math.round(n / total * 100) : 0;
+
+    document.getElementById('count').textContent = n;
+    const fill = document.getElementById('fill');
+    fill.style.width = pct + '%';
+
+    const hint = document.getElementById('hint');
+    const allDone = n === total;
+
+    if (allDone) {
+      fill.classList.add('done', 'pulse');
+      hint.textContent = 'Tout est prêt · 全部带齐了！';
+      hint.className = 'progress-hint ready';
+    } else {
+      fill.classList.remove('done', 'pulse');
+      if (n === 0) {
+        hint.textContent = '开始核对吧 ☺';
+        hint.className = 'progress-hint';
+      } else {
+        hint.textContent = `还剩 ${total - n} 样 · 继续核对`;
+        hint.className = 'progress-hint';
+      }
+    }
+
+    // 更新分类徽章
+    categories.forEach((c, ci) => {
+      const badge = document.querySelector(`[data-badge="${ci}"]`);
+      if (!badge) return;
+      let catChecked = 0;
+      c.items.forEach(item => {
+        if (checked.has(c.name + '::' + item)) catChecked++;
+      });
+      badge.textContent = catChecked + '/' + c.items.length;
+      if (catChecked === c.items.length && c.items.length > 0) {
+        badge.classList.add('done');
+      } else {
+        badge.classList.remove('done');
+      }
+    });
+
+    // 按钮文字
+    const btn = document.getElementById('btnToggle');
+    btn.textContent = allDone ? '✗ 全部取消' : '✓ 全部勾选';
+  }
+
+  /* ===== 事件 ===== */
+  function bindAll() {
+    // 物品行点击
+    document.querySelectorAll('.item').forEach(el => {
+      el.addEventListener('click', () => {
+        const key = el.dataset.key;
+        if (!key) return;
+        if (checked.has(key)) {
+          checked.delete(key);
+          el.classList.remove('checked');
+        } else {
+          checked.add(key);
+          el.classList.add('checked');
+        }
+        save();
+
+        // 判断是否刚完成全部
+        const wasAllDone = document.getElementById('fill').classList.contains('done');
+        updateUI();
+        const nowAllDone = checked.size === total;
+        if (nowAllDone && !wasAllDone) {
+          celebrate();
+        }
+      });
+    });
+
+    // 分类折叠
+    document.querySelectorAll('.cat-header').forEach(h => {
+      h.addEventListener('click', () => {
+        const cat = h.closest('.category');
+        if (cat) cat.classList.toggle('collapsed');
+      });
+    });
+
+    // 全部勾选/取消
+    document.getElementById('btnToggle').addEventListener('click', () => {
+      const allDone = checked.size === total;
+      if (allDone) {
+        checked.clear();
+        document.querySelectorAll('.item').forEach(el => el.classList.remove('checked'));
+      } else {
+        keys.forEach(k => checked.add(k));
+        document.querySelectorAll('.item').forEach(el => el.classList.add('checked'));
+      }
+      save();
+      updateUI();
+      if (!allDone) celebrate();
+      toast(allDone ? '已全部取消' : '已全部勾选 ✓');
+    });
+
+    // 重置
+    document.getElementById('btnReset').addEventListener('click', () => {
+      if (checked.size === 0) { toast('已经空了哦～'); return; }
+      if (!confirm('确定要清除所有勾选记录吗？')) return;
+      checked.clear();
+      document.querySelectorAll('.item').forEach(el => el.classList.remove('checked'));
+      save();
+      updateUI();
+      toast('已重置，可以重新核对');
+    });
+  }
+
+  /* ===== 庆祝动画 ===== */
+  function celebrate() {
+    // 花瓣
+    const petals = document.getElementById('petals');
+    const emojis = ['🌸', '🌷', '✨', '💐', '🌺', '🪷', '🌼', '💮'];
+    const count = 28;
+
+    for (let i = 0; i < count; i++) {
+      const petal = document.createElement('span');
+      petal.className = 'petal';
+      petal.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      petal.style.left = Math.random() * 100 + '%';
+      petal.style.setProperty('--fall-duration', (3 + Math.random() * 3).toFixed(1) + 's');
+      petal.style.setProperty('--sway-duration', (2 + Math.random() * 2).toFixed(1) + 's');
+      petal.style.animationDelay = Math.random() * 1.5 + 's';
+      petal.style.fontSize = (14 + Math.random() * 14) + 'px';
+      petals.appendChild(petal);
+
+      const dur = parseFloat(petal.style.getPropertyValue('--fall-duration')) + parseFloat(petal.style.animationDelay);
+      setTimeout(() => petal.remove(), dur * 1000 + 500);
+    }
+
+    // 画面中央弹窗
+    const overlay = document.getElementById('overlay');
+    overlay.classList.add('show');
+  }
+
+  /* ===== Toast ===== */
+  let toastTimer;
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
+  }
+
+  /* ===== 启动 ===== */
+  load();
+  render();
+
+  // 完成弹窗关闭
+  document.getElementById('dismissOverlay').addEventListener('click', () => {
+    document.getElementById('overlay').classList.remove('show');
+  });
+  // 点击遮罩也可关闭
+  document.getElementById('overlay').addEventListener('click', function(e) {
+    if (e.target === this) this.classList.remove('show');
+  });
+})();
+</script>
+</body>
+</html>

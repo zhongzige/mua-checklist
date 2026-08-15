@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f8f1e6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="化妆师清单">
 <title>化妆师出门装备清单</title>
 <style>
 /* ===== CSS Custom Properties — OKLCH 法式浪漫配色 ===== */
@@ -57,6 +62,8 @@
 html {
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
+  /* 防止老设备快速连点时触发双击缩放 */
+  touch-action: manipulation;
 }
 
 body {
@@ -84,6 +91,19 @@ body {
   text-align: center;
   padding: var(--sp-8) 0 var(--sp-6);
   position: relative;
+}
+
+/* 版本角标 */
+.ver {
+  position: absolute;
+  top: var(--sp-2);
+  right: var(--sp-2);
+  font-size: 10px;
+  color: var(--text-muted);
+  letter-spacing: 0.06em;
+  opacity: 0.75;
+  font-family: var(--font-body);
+  font-weight: 500;
 }
 
 /* 装饰细线 */
@@ -297,7 +317,8 @@ body {
 
 .cat-items {
   transition: max-height 0.35s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.25s ease;
-  max-height: 2000px;
+  /* 上限由 JS 按每个分类的物品数动态设置（--cat-max），避免写死 2000px 截断长清单 */
+  max-height: var(--cat-max, 2000px);
   opacity: 1;
   overflow: hidden;
 }
@@ -557,7 +578,8 @@ body {
 .petal {
   position: fixed;
   top: -40px;
-  z-index: 99;
+  /* 300 > 弹窗的 200，让花瓣飘在完成弹窗上方（petal 已 pointer-events:none，不挡点击） */
+  z-index: 300;
   pointer-events: none;
   font-size: 18px;
   animation:
@@ -611,6 +633,7 @@ body {
 
   <!-- Header -->
   <header class="header">
+    <span class="ver">V1.1</span>
     <h1 class="title">化妆师出门清单</h1>
     <p class="subtitle">逐一核对·样样不落</p>
   </header>
@@ -685,8 +708,15 @@ body {
   let checked = new Set();
 
   function today() {
-    return new Date().toISOString().slice(0, 10); // "2026-06-07"
+    /* 用本地时间生成 "YYYY-MM-DD"。
+       不能用 toISOString()——那是 UTC 世界时间，比北京时间慢 8 小时，
+       会导致凌晨 0-8 点勾的记录在 8 点后被误判为"昨天"而清空。 */
+    const d = new Date();
+    const p = n => String(n).padStart(2, '0');
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
   }
+
+  let crossDayReset = false; // 昨天有勾选、今天打开被自动清零时置 true
 
   function load() {
     try {
@@ -697,6 +727,8 @@ body {
         checked.clear();
         keys.filter(k => set.has(k)).forEach(k => checked.add(k));
       } else {
+        // 之前的记录里有勾选项 → 说明是跨天清零，提示一下用户
+        if (Array.isArray(raw.checked) && raw.checked.length > 0) crossDayReset = true;
         checked.clear();
       }
     } catch (_) { checked.clear(); }
@@ -707,6 +739,25 @@ body {
     } catch (_) {}
   }
 
+  /* ===== 分类折叠状态（独立存储，刷新后记住哪些收起来了） ===== */
+  const STORAGE_COLLAPSED = 'mua_collapsed_v1';
+  let collapsed = new Set();
+
+  function loadCollapsed() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(STORAGE_COLLAPSED) || '[]');
+      if (Array.isArray(arr)) {
+        // 只保留当前确实存在的分类名，清单改版后的脏数据自动过滤
+        collapsed = new Set(arr.filter(n => categories.some(c => c.name === n)));
+      }
+    } catch (_) { collapsed = new Set(); }
+  }
+  function saveCollapsed() {
+    try {
+      localStorage.setItem(STORAGE_COLLAPSED, JSON.stringify([...collapsed]));
+    } catch (_) {}
+  }
+
   /* ===== 渲染 ===== */
   function render() {
     const cats = document.getElementById('cats');
@@ -714,13 +765,17 @@ body {
 
     categories.forEach((c, ci) => {
       const el = document.createElement('div');
-      el.className = 'category';
+      el.className = 'category' + (collapsed.has(c.name) ? ' collapsed' : '');
 
       let catChecked = 0;
       c.items.forEach(item => {
         if (checked.has(c.name + '::' + item)) catChecked++;
       });
       const allDone = catChecked === c.items.length && c.items.length > 0;
+
+      /* 折叠动画的 max-height 上限按物品数动态算：每项约 60px + 80px 余量。
+         写死 2000px 的话，将来清单加长会被截断。 */
+      const catMax = c.items.length * 60 + 80;
 
       el.innerHTML = `
         <div class="cat-header" data-ci="${ci}">
@@ -729,7 +784,7 @@ body {
           <span class="cat-badge${allDone ? ' done' : ''}" data-badge="${ci}">${catChecked}/${c.items.length}</span>
           <span class="cat-arrow">▾</span>
         </div>
-        <div class="cat-items">
+        <div class="cat-items" style="--cat-max:${catMax}px">
           ${c.items.map((item, ii) => {
             const key = c.name + '::' + item;
             const ck = checked.has(key);
@@ -795,6 +850,8 @@ body {
   }
 
   /* ===== 事件 ===== */
+  /* bindAll 只绑定动态元素（.item / .cat-header）。
+     render() 每次重建列表后调用它；旧元素随 DOM 销毁，监听器一起释放，安全。 */
   function bindAll() {
     // 物品行点击
     document.querySelectorAll('.item').forEach(el => {
@@ -824,10 +881,22 @@ body {
     document.querySelectorAll('.cat-header').forEach(h => {
       h.addEventListener('click', () => {
         const cat = h.closest('.category');
-        if (cat) cat.classList.toggle('collapsed');
+        if (!cat) return;
+        cat.classList.toggle('collapsed');
+        // 用索引直接反查分类名（比查 DOM 文本更可靠），记住折叠状态
+        const c = categories[h.dataset.ci];
+        if (!c) return;
+        if (cat.classList.contains('collapsed')) collapsed.add(c.name);
+        else collapsed.delete(c.name);
+        saveCollapsed();
       });
     });
+  }
 
+  /* bindStatic 只绑定页面上固定不变的元素，整个生命周期只执行一次。
+     注意：绝不能放进 bindAll/render —— 那样将来任何一次重新渲染都会造成重复绑定，
+     按钮点一下触发两下。 */
+  function bindStatic() {
     // 全部勾选/取消
     document.getElementById('btnToggle').addEventListener('click', () => {
       const allDone = checked.size === total;
@@ -853,6 +922,15 @@ body {
       save();
       updateUI();
       toast('已重置，可以重新核对');
+    });
+
+    // 完成弹窗关闭
+    document.getElementById('dismissOverlay').addEventListener('click', () => {
+      document.getElementById('overlay').classList.remove('show');
+    });
+    // 点击遮罩也可关闭
+    document.getElementById('overlay').addEventListener('click', function(e) {
+      if (e.target === this) this.classList.remove('show');
     });
   }
 
@@ -894,17 +972,15 @@ body {
   }
 
   /* ===== 启动 ===== */
+  loadCollapsed();
   load();
   render();
+  bindStatic(); // 固定按钮绑定，只执行一次
 
-  // 完成弹窗关闭
-  document.getElementById('dismissOverlay').addEventListener('click', () => {
-    document.getElementById('overlay').classList.remove('show');
-  });
-  // 点击遮罩也可关闭
-  document.getElementById('overlay').addEventListener('click', function(e) {
-    if (e.target === this) this.classList.remove('show');
-  });
+  // 昨天勾过、今天打开被自动清零 → 提示用户（避免以为工具坏了）
+  if (crossDayReset) {
+    setTimeout(() => toast('新的一天 ☀️ 清单已自动重置'), 400);
+  }
 })();
 </script>
 </body>
